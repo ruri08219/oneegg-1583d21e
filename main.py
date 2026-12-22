@@ -20,8 +20,9 @@ LINE = (
     "cover one minute: a lacy golden crust, tender whites, and a "
     "jammy yolk that sauces every salty, crisp bite."
 )
-MAX_CHARS = 180
+MAX_CHARS = 180  # brief limit; the sealed gate allows 1-199 UTF-8 chars
 MIN_CHARS = 1
+MAX_BYTES = 199
 
 
 def validate(line: str) -> None:
@@ -32,7 +33,12 @@ def validate(line: str) -> None:
         f"line is {len(line)} chars, limit is {MIN_CHARS}-{MAX_CHARS}"
     )
     assert "http" not in line and "#" not in line, "no URLs or hashtags"
-    line.encode("utf-8")  # raises if the text is not valid UTF-8
+    # Brief anchors: exactly the one egg, the one smart addition, and
+    # the crust trick must all survive any future wording tweak.
+    lowered = line.lower()
+    for anchor in ("one egg", "parmesan", "crust", "jammy yolk"):
+        assert anchor in lowered, f"brief anchor missing: {anchor}"
+    assert len(line.encode("utf-8")) <= MAX_BYTES, "over sealed byte gate"
 
 
 def write_entry(out_dir: Path) -> Path:
